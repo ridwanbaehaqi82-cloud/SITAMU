@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0">
+    <title>Papan Informasi Tamu - BPS Kabupaten Lebak</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #F37021;
+            --primary-soft: #FFF5F0;
+            --bg-page: #F4F6F9;
+            --surface: #FFFFFF;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+            --border-light: #E2E8F0;
+            --waiting-bg: #FEF3C7;
+            --waiting-text: #D97706;
+            --active-bg: #DCFCE7;
+            --active-text: #15803D;
+            --done-bg: #F1F5F9;
+            --done-text: #475569;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-dark);
+        }
+
+        .tv-container {
+            width: 100%;
+            max-width: 1920px;
+            min-height: 1080px;
+            margin: 0 auto;
+            padding: 28px 40px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* HEADER TOP */
+        .tv-header {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-left: 8px solid var(--primary);
+            border-radius: 18px;
+            padding: 20px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .brand-box img {
+            width: 68px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .brand-title {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .brand-title .instansi-utama {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.2;
+        }
+
+        .brand-title .instansi-daerah {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .welcome-box {
+            text-align: right;
+        }
+
+        .welcome-box h1 {
+            margin: 0 0 4px 0;
+            font-size: 30px;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.15;
+        }
+
+        .welcome-box p {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* STATS & CLOCK GRID */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr) minmax(300px, 380px);
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 22px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+        }
+
+        .stat-number {
+            margin: 12px 0 0 0;
+            font-size: 46px;
+            font-weight: 800;
+            line-height: 1;
+            color: #0F172A;
+        }
+
+        .stat-card.total .stat-number {
+            color: var(--primary);
+        }
+
+        .stat-card.aktif .stat-number {
+            color: var(--active-text);
+        }
+
+        .stat-card.selesai .stat-number {
+            color: var(--done-text);
+        }
+
+        .clock-card {
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+            color: #FFFFFF;
+            border-radius: 16px;
+            padding: 22px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-end;
+            text-align: right;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+        }
+
+        .clock-time {
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .clock-date {
+            margin-top: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #CBD5E1;
+        }
+
+        /* TABLE SECTION */
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            padding: 24px 28px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .table-header h2 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            color: #0F172A;
+        }
+
+        .live-tag {
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 999px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            text-align: left;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--border-light);
+            background: #F8FAFC;
+        }
+
+        tbody td {
+            padding: 16px;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--border-light);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .col-jam {
+            font-weight: 800;
+            color: #0F172A;
+            white-space: nowrap;
+        }
+
+        .col-nama {
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-menunggu {
+            background: var(--waiting-bg);
+            color: var(--waiting-text);
+        }
+
+        .badge-aktif {
+            background: var(--active-bg);
+            color: var(--active-text);
+        }
+
+        .badge-selesai {
+            background: var(--done-bg);
+            color: var(--done-text);
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 56px 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* PAGINATION FOOTER */
+        .tv-footer {
+            margin-top: auto;
+            padding-top: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .page-indicator {
+            background: #F8FAFC;
+            border: 1px solid var(--border-light);
+            color: #0F172A;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div id="tvConfig"
+         class="tv-container"
+         data-page="{{ halaman_aktif }}"
+         data-total-pages="{{ total_halaman }}"
+         data-per-page="{{ per_halaman }}">
+        <!-- HEADER -->
+        <header class="tv-header">
+            <div class="brand-box">
+                <img src="{{ url_for('static', filename='img/logobpslebak.png') }}" alt="Logo BPS Kabupaten Lebak">
+                <div class="brand-title">
+                    <span class="instansi-utama">Badan Pusat Statistik</span>
+                    <span class="instansi-daerah">Kabupaten Lebak</span>
+                </div>
+            </div>
+            <div class="welcome-box">
+                <h1>Selamat Datang</h1>
+                <p>Silakan isi buku tamu sebelum bertemu petugas.</p>
+            </div>
+        </header>
+
+        <!-- RINGKASAN & JAM WIB -->
+        <section class="overview-grid">
+            <div class="stat-card total">
+                <span class="stat-label">Total Tamu Hari Ini</span>
+                <p class="stat-number" id="statTotal">{{ total_hari_ini }}</p>
+            </div>
+            <div class="stat-card aktif">
+                <span class="stat-label">Sedang Berkunjung</span>
+                <p class="stat-number" id="statAktif">{{ total_aktif }}</p>
+            </div>
+            <div class="stat-card selesai">
+                <span class="stat-label">Selesai</span>
+                <p class="stat-number" id="statSelesai">{{ total_selesai }}</p>
+            </div>
+            <div class="clock-card">
+                <div class="clock-time" id="tvJamWib">--:-- WIB</div>
+                <div class="clock-date" id="tvTanggalWib">Memuat tanggal...</div>
+            </div>
+        </section>
+
+        <!-- TABEL TAMU HARI INI -->
+        <section class="table-card">
+            <div class="table-header">
+                <h2>Tamu Hari Ini</h2>
+                <span class="live-tag">Update Otomatis</span>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>JAM</th>
+                        <th>NAMA TAMU</th>
+                        <th>INSTANSI</th>
+                        <th>BERTEMU</th>
+                        <th>KEPERLUAN</th>
+                        <th>STATUS</th>
+                    </tr>
+                </thead>
+                <tbody id="tvTableBody">
+                    {% for tamu in daftar_tamu_tv %}
+                    <tr>
+                        <td class="col-jam">{{ tamu.jam_str }}</td>
+                        <td class="col-nama">{{ tamu.nama_lengkap }}</td>
+                        <td>{{ tamu.instansi }}</td>
+                        <td>{{ tamu.bertemu_siapa }}</td>
+                        <td>{{ tamu.tujuan_kunjungan }}</td>
+                        <td>
+                            <span class="badge {{ tamu.badge_class }}">{{ tamu.status_label }}</span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-row">Belum ada tamu yang tercatat hari ini.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="tv-footer">
+                <span>Papan Informasi Resepsionis • SITAMU BPS Kabupaten Lebak</span>
+                <span class="page-indicator" id="tvPageIndicator">Halaman {{ halaman_aktif }} / {{ total_halaman }}</span>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        var HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        var BULAN_ID = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+
+        function perbaruiJamWib() {
+            var sekarangWib = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+            var jam = String(sekarangWib.getHours()).padStart(2, '0');
+            var menit = String(sekarangWib.getMinutes()).padStart(2, '0');
+
+            var elJam = document.getElementById('tvJamWib');
+            var elTanggal = document.getElementById('tvTanggalWib');
+
+            if (elJam) {
+                elJam.textContent = jam + ':' + menit + ' WIB';
+            }
+            if (elTanggal) {
+                var namaHari = HARI_ID[sekarangWib.getDay()];
+                var tanggal = sekarangWib.getDate();
+                var namaBulan = BULAN_ID[sekarangWib.getMonth()];
+                var tahun = sekarangWib.getFullYear();
+                elTanggal.textContent = namaHari + ', ' + tanggal + ' ' + namaBulan + ' ' + tahun;
+            }
+        }
+
+        function escapeHtml(teks) {
+            return String(teks || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        var tvConfigEl = document.getElementById('tvConfig');
+        var halamanSaatIni = Number(tvConfigEl ? tvConfigEl.getAttribute('data-page') : 1) || 1;
+        var totalHalaman = Number(tvConfigEl ? tvConfigEl.getAttribute('data-total-pages') : 1) || 1;
+        var perHalaman = Number(tvConfigEl ? tvConfigEl.getAttribute('data-per-page') : 6) || 6;
+
+        function muatDataTv() {
+            var targetPage = halamanSaatIni;
+            if (totalHalaman > 1) {
+                targetPage = (halamanSaatIni % totalHalaman) + 1;
+            }
+
+            fetch('/api/tv-kunjungan?page=' + targetPage + '&per_page=' + perHalaman)
+                .then(function(res) {
+                    if (!res.ok) throw new Error('Gagal memuat data TV');
+                    return res.json();
+                })
+                .then(function(data) {
+                    halamanSaatIni = Number(data.halaman_aktif) || 1;
+                    totalHalaman = Number(data.total_halaman) || 1;
+
+                    document.getElementById('statTotal').textContent = data.total_hari_ini;
+                    document.getElementById('statAktif').textContent = data.total_aktif;
+                    document.getElementById('statSelesai').textContent = data.total_selesai;
+                    document.getElementById('tvPageIndicator').textContent = 'Halaman ' + halamanSaatIni + ' / ' + totalHalaman;
+
+                    var tbody = document.getElementById('tvTableBody');
+                    if (!data.items || data.items.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Belum ada tamu yang tercatat hari ini.</td></tr>';
+                        return;
+                    }
+
+                    var htmlRows = '';
+                    for (var i = 0; i < data.items.length; i++) {
+                        var item = data.items[i];
+                        htmlRows += '<tr>' +
+                            '<td class="col-jam">' + escapeHtml(item.jam_str) + '</td>' +
+                            '<td class="col-nama">' + escapeHtml(item.nama_lengkap) + '</td>' +
+                            '<td>' + escapeHtml(item.instansi) + '</td>' +
+                            '<td>' + escapeHtml(item.bertemu_siapa) + '</td>' +
+                            '<td>' + escapeHtml(item.tujuan_kunjungan) + '</td>' +
+                            '<td><span class="badge ' + escapeHtml(item.badge_class) + '">' + escapeHtml(item.status_label) + '</span></td>' +
+                            '</tr>';
+                    }
+                    tbody.innerHTML = htmlRows;
+                })
+                .catch(function() {
+                    // Biarkan tampilan terakhir tetap tampil jika koneksi sedang sibuk
+                });
+        }
+
+        perbaruiJamWib();
+        setInterval(perbaruiJamWib, 1000);
+        setInterval(muatDataTv, 10000);
+    </script>
+</body>
+</html>

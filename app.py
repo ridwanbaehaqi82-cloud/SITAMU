@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session, send_file
+from flask import Flask, render_template, request, redirect, url_for, flash, session, send_file, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime, timedelta, date
 from collections import defaultdict
 from werkzeug.security import check_password_hash, generate_password_hash
 import pytz
+import math
 import os
 import io
 import pandas as pd
@@ -95,6 +96,61 @@ def hitung_rentang_periode(periode_raw, tgl_mulai_str, tgl_selesai_str):
     return 'bulan_ini', start_date, end_date, jumlah_hari, 'Bulan Ini'
 
 
+def format_status_tv(raw_status):
+    st = (raw_status or 'MENUNGGU').strip().upper()
+    if st in ('AKTIF', 'SEDANG BERKUNJUNG'):
+        return 'aktif', 'Sedang Berkunjung', 'badge-aktif'
+    if st == 'SELESAI':
+        return 'selesai', 'Selesai', 'badge-selesai'
+    return 'menunggu', 'Menunggu', 'badge-menunggu'
+
+
+def ambil_data_tv(page=1, per_page=6):
+    hari_ini = datetime.now(tz).date()
+    semua_data = Kunjungan.query.order_by(Kunjungan.waktu_datang.desc(), Kunjungan.id.desc()).all()
+    data_hari_ini = []
+
+    total_aktif = 0
+    total_selesai = 0
+
+    for k in semua_data:
+        dt_lokal = norm_dt(k.waktu_datang)
+        if dt_lokal and dt_lokal.date() == hari_ini:
+            kategori, label, badge = format_status_tv(k.status)
+            if kategori == 'aktif':
+                total_aktif += 1
+            elif kategori == 'selesai':
+                total_selesai += 1
+
+            data_hari_ini.append({
+                'jam_str': dt_lokal.strftime('%H:%M'),
+                'nama_lengkap': k.nama_lengkap or '-',
+                'instansi': k.instansi or '-',
+                'bertemu_siapa': k.bertemu_siapa or '-',
+                'tujuan_kunjungan': k.tujuan_kunjungan or '-',
+                'status_label': label,
+                'badge_class': badge
+            })
+
+    total_hari_ini = len(data_hari_ini)
+    total_halaman = max(math.ceil(total_hari_ini / per_page), 1)
+    halaman_aktif = max(1, min(page, total_halaman))
+
+    start_idx = (halaman_aktif - 1) * per_page
+    end_idx = start_idx + per_page
+    items_halaman = data_hari_ini[start_idx:end_idx]
+
+    return {
+        'total_hari_ini': total_hari_ini,
+        'total_aktif': total_aktif,
+        'total_selesai': total_selesai,
+        'items': items_halaman,
+        'halaman_aktif': halaman_aktif,
+        'total_halaman': total_halaman,
+        'per_halaman': per_page
+    }
+
+
 # ==========================================
 # 1. MODEL DATABASE
 # ==========================================
@@ -125,7 +181,7 @@ with app.app_context():
 
 
 # ==========================================
-# 2. RUTE HALAMAN TAMU (FRONTEND)
+# 2. RUTE HALAMAN TAMU & TV (FRONTEND)
 # ==========================================
 @app.route('/')
 def sambutan():
@@ -154,6 +210,32 @@ def isi_form():
 @app.route('/terima-kasih')
 def terima_kasih():
     return render_template('tamu/selesai.html')
+
+
+@app.route('/tv')
+def tampilan_tv():
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 6, type=int)
+    payload = ambil_data_tv(page=page, per_page=max(1, min(per_page, 20)))
+
+    return render_template(
+        'tv/display.html',
+        total_hari_ini=payload['total_hari_ini'],
+        total_aktif=payload['total_aktif'],
+        total_selesai=payload['total_selesai'],
+        daftar_tamu_tv=payload['items'],
+        halaman_aktif=payload['halaman_aktif'],
+        total_halaman=payload['total_halaman'],
+        per_halaman=payload['per_halaman']
+    )
+
+
+@app.route('/api/tv-kunjungan')
+def api_tv_kunjungan():
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 6, type=int)
+    payload = ambil_data_tv(page=page, per_page=max(1, min(per_page, 20)))
+    return jsonify(payload)
 
 
 # ==========================================

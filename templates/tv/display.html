@@ -221,15 +221,6 @@
             color: #0F172A;
         }
 
-        .page-pill {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--primary);
-            background-color: var(--primary-soft);
-            padding: 5px 12px;
-            border-radius: 999px;
-        }
-
         .table-responsive {
             width: 100%;
             overflow-x: auto;
@@ -373,7 +364,6 @@
             <section class="table-card">
                 <div class="table-card-header">
                     <h2 class="table-card-title">Tamu Hari Ini</h2>
-                    <span class="page-pill" id="tvPageLabel">Hal. {{ halaman_aktif }} / {{ total_halaman }}</span>
                 </div>
 
                 <div class="table-responsive">
@@ -471,7 +461,6 @@
                     document.getElementById('tvStatTotal').textContent = data.total_hari_ini;
                     document.getElementById('tvStatAktif').textContent = data.total_aktif;
                     document.getElementById('tvStatSelesai').textContent = data.total_selesai;
-                    document.getElementById('tvPageLabel').textContent = 'Hal. ' + aktifPage + ' / ' + jumlahPage;
 
                     var tbody = document.getElementById('tvTbody');
                     if (!data.items || data.items.length === 0) {

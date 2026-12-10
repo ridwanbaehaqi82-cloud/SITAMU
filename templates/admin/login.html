@@ -312,6 +312,8 @@
             {% endif %}
 
             <form method="POST" action="{{ url_for('login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <!-- Email / Username -->
                 <div class="form-group">
                     <div class="label-container">
@@ -359,6 +361,8 @@
             <p class="modal-desc">Masukkan email atau username admin, lalu atur kata sandi baru Anda.</p>
 
             <form method="POST" action="{{ url_for('lupa_sandi') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <div class="form-group" style="margin-bottom: 12px;">
                     <div class="label-container"><label>Email atau Username</label></div>
                     <input type="text" name="reset_username" class="modal-input no-icon-right" placeholder="bpskabupatenlebak@gmail.com" required>

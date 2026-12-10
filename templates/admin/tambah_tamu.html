@@ -137,6 +137,8 @@
             </div>
 
             <form id="tambahTamuForm" method="POST" action="/admin/kunjungan/tambah" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <div class="form-grid">
                     <!-- Baris 1: Nama & No HP -->
                     <div class="form-group">

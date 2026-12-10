@@ -137,6 +137,8 @@
             </div>
 
             <form id="tamuForm" method="POST" action="/isi-form" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <!-- GRID 2 KOLOM -->
                 <div class="form-grid">
                     <!-- Baris 1: Nama & No HP -->

@@ -5,12 +5,17 @@ from collections import defaultdict
 from werkzeug.security import check_password_hash, generate_password_hash
 import pytz
 import math
+import secrets
 import os
 import io
 import pandas as pd
 
 app = Flask(__name__)
 app.secret_key = 'kunci_rahasia_sitamu'
+
+# Keamanan cookie sesi
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 
 # Konfigurasi Database SQLite
 basedir = os.path.abspath(os.path.dirname(__file__))
@@ -22,6 +27,54 @@ db = SQLAlchemy(app)
 tz = pytz.timezone('Asia/Jakarta')
 
 
+# ==========================================
+# KEAMANAN: ANTI-CSRF, CSP & ANTI-CLICKJACKING
+# ==========================================
+def get_csrf_token():
+    token = session.get('_csrf_token')
+    if not token:
+        token = secrets.token_hex(32)
+        session['_csrf_token'] = token
+    return token
+
+
+@app.context_processor
+def inject_csrf_token():
+    return dict(csrf_token=get_csrf_token)
+
+
+@app.before_request
+def cek_csrf_otomatis():
+    if request.method == 'POST':
+        token_session = session.get('_csrf_token')
+        token_form = request.form.get('csrf_token') or request.headers.get('X-CSRF-Token')
+        if not token_session or not token_form or not secrets.compare_digest(token_session, token_form):
+            flash('Sesi formulir tidak valid atau kedaluwarsa. Silakan muat ulang halaman lalu coba lagi.', 'login_error')
+            return redirect(request.referrer or url_for('sambutan'))
+
+
+@app.after_request
+def pasang_security_headers(response):
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "img-src 'self' data: blob:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    )
+    return response
+
+
+# ==========================================
+# FUNGSI BANTU TANGGAL & DATA TV
+# ==========================================
 def norm_dt(dt):
     if dt is None:
         return None
@@ -519,4 +572,4 @@ def laporan():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)
